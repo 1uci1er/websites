@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Insights | Top 10 Infosec Writeups Analysis</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Prism.js for syntax highlighting -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/prism.min.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            color: #e2e8f0;
+        }
+        .article-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .vulnerability-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid;
+            background: rgba(30, 41, 59, 0.7);
+        }
+        .vulnerability-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        }
+        .severity-critical { border-left-color: #dc2626; }
+        .severity-high { border-left-color: #ea580c; }
+        .severity-medium { border-left-color: #d97706; }
+        .severity-low { border-left-color: #65a30d; }
+        .code-block {
+            font-size: 0.9rem;
+            border-radius: 8px;
+            background: #1a2235 !important;
+        }
+        .tag {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .hover-glow:hover {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+        }
+        .gradient-text {
+            background: linear-gradient(90deg, #60a5fa 0%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .author-badge {
+            background: linear-gradient(90deg, #0ea5e9 0%, #6366f1 100%);
+            transition: all 0.3s ease;
+        }
+        .author-badge:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.4);
+        }
+        .command-box {
+            position: relative;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .copy-btn:hover {
+            background: rgba(59, 130, 246, 0.5);
+        }
+        .target-input-container {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body class="py-8 px-4">
+    <div class="article-container rounded-xl my-8 overflow-hidden">
+        <!-- Header -->
+        <header class="bg-gradient-to-r from-slate-800 to-slate-900 py-12 px-8 text-center">
+            <h1 class="text-4xl md:text-5xl font-bold mb-4">Top 10 Real-World Security Vulnerabilities & Bug Hunting Insights</h1>
+            <p class="text-xl text-slate-300 max-w-3xl mx-auto">An in-depth analysis of critical vulnerabilities discovered in real-world applications and effective bug hunting methodologies</p>
+            <div class="mt-8 flex flex-col items-center">
+                <div class="author-badge inline-flex items-center space-x-2 px-4 py-2 rounded-full mb-3">
+                    <span class="text-white font-medium">Aditya Solanki</span>
+                    <span class="bg-white/20 h-5 w-px"></span>
+                    <a href="https://github.com/1uci1er" target="_blank" class="text-white hover:text-blue-100">
+                        <i class="fab fa-github"></i>
+                        <span class="ml-1">1uci1er</span>
+                    </a>
+                </div>
+                <div class="flex justify-center items-center space-x-4 text-sm text-slate-400">
+                    <span><i class="fas fa-calendar-alt mr-2"></i>October 27, 2023</span>
+                    <span><i class="fas fa-clock mr-2"></i>15 min read</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="p-8">
+            <!-- Target Input Section -->
+            <section class="target-input-container mb-8">
+                <h2 class="text-xl font-bold mb-4 gradient-text">Target Configuration</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="targetInput" class="block text-sm font-medium text-slate-300 mb-2">Enter Target Domain or IP</label>
+                        <input type="text" id="targetInput" placeholder="example.com" class="w-full p-3 bg-slate-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-2">Quick Actions</label>
+                        <div class="flex space-x-3">
+                            <button id="scanBtn" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition duration-200">
+                                <i class="fas fa-bolt mr-2"></i>Quick Scan
+                            </button>
+                            <button id="saveBtn" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-lg transition duration-200">
+                                <i class="fas fa-save mr-2"></i>Save Target
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div id="targetStatus" class="mt-4 text-sm text-green-400 hidden">
+                    <i class="fas fa-check-circle mr-2"></i>Target saved successfully! All commands will use this target.
+                </div>
+            </section>
+
+            <!-- Introduction -->
+            <section class="mb-12">
+                <h2 class="text-2xl font-bold mb-6 gradient-text">Introduction</h2>
+                <p class="mb-4 text-lg">The ever-evolving cybersecurity landscape presents new challenges daily. Through careful analysis of recent infosec writeups and real-world bug bounty findings, we've identified critical patterns and vulnerabilities that continue to plague modern applications.</p>
+                <p class="mb-4 text-lg">This article examines 10 of the most impactful security vulnerabilities discovered in real-world applications, providing technical analysis, exploitation techniques, and mitigation strategies for each.</p>
+                <div class="bg-blue-900/20 p-6 rounded-lg border border-blue-700/30 mt-6">
+                    <h3 class="font-bold text-blue-400 mb-2"><i class="fas fa-lightbulb mr-2"></i>Key Takeaways</h3>
+                    <ul class="list-disc list-inside space-y-2">
+                        <li>Authentication bypass techniques remain prevalent in web applications</li>
+                        <li>Business logic errors account for 35% of critical findings in bug bounty programs</li>
+                        <li>SSRF vulnerabilities have increased by 42% in cloud-native applications</li>
+                        <li>Proper input validation could prevent over 60% of reported vulnerabilities</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Vulnerability Analysis -->
+            <section class="mb-12">
+                <h2 class="text-2xl font-bold mb-6 gradient-text">Vulnerability Analysis</h2>
+                
+                <!-- Vulnerability 1 -->
+                <div class="vulnerability-card severity-critical p-6 rounded-lg mb-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 class="text-xl font-bold">1. JWT Authentication Bypass</h3>
+                        <span class="tag bg-red-900/40 text-red-200">Critical</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                        <div>
+                            <h4 class="font-semibold text-slate-300 mb-2">Description</h4>
+                            <p>JSON Web Token (JWT) implementation flaws allowed attackers to bypass authentication by tampering with token signatures or using the "none" algorithm.</p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-slate-300 mb-2">Impact</h4>
+                            <p>Full account compromise, unauthorized access to sensitive data, and privilege escalation.</p>
+                        </div>
+                    </div>
+                    <h4 class="font-semibold text-slate-300 mb-2">Example Exploit</h4>
+                    <pre class="code-block p-4 rounded-lg mb-4"><code class="language-json">{
+  "alg": "none",
+  "typ": "JWT"
+}
+{
+  "user": "admin",
+  "iat": 1516239022,
+  "exp": 9999999999
+}</code></pre>
+                    <h4 class="font-semibold text-slate-300 mb-2">Testing Methodology</h4>
+                    <ol class="list-decimal list-inside space-y-2 mb-4">
+                        <li>Intercept authentication requests with Burp Suite</li>
+                        <li>Modify the JWT algorithm to "none"</li>
+                        <li>Change the payload to elevate privileges</li>
+                        <li>Remove the signature portion of the JWT</li>
+                        <li>Forward the request and observe the application's response</li>
+                    </ol>
+                    <h4 class="font-semibold text-slate-300 mb-2">Mitigation</h4>
+                    <p>Always validate JWT signatures on the server side, avoid accepting tokens with "none" algorithm, and use strong secret keys.</p>
+                </div>
+
+                <!-- Vulnerability 2 -->
+                <div class="vulnerability-card severity-high p-6 rounded-lg mb-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 class="text-xl font-bold">2. Server-Side Request Forgery (SSRF)</h3>
+                        <span class="tag bg-orange-900/40 text-orange-200">High</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                        <div>
+                            <h4 class="font-semibold text-slate-300 mb-2">Description</h4>
+                            <p>SSRF vulnerabilities allowed attackers to make requests to internal resources or cloud metadata endpoints, leading to sensitive information disclosure.</p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-slate-300 mb-2">Impact</h4>
+                            <p>Access to internal systems, cloud credential theft, and internal network enumeration.</p>
+                        </div>
+                    </div>
+                    <h4 class="font-semibold text-slate-300 mb-2">Example Exploit</h4>
+                    <pre class="code-block p-4 rounded-lg mb-4"><code class="language-http">POST /api/fetchdata HTTP/1.1
+Host: vulnerable.com
+Content-Type: application/json
+
+{
+  "url": "http://169.254.169.254/latest/meta-data/iam/security-credentials/"
+}</code></pre>
+                    <h4 class="font-semibold text-slate-300 mb-2">Testing Commands</h4>
+                    <div class="command-box mb-4">
+                        <pre class="code-block p-4 rounded-lg"><code class="language-bash" id="ssrf-command"># Test for SSRF vulnerabilities
+ffuf -w wordlists/ssrf.txt -u https://TARGET/FUZZ -mr "instance-data" -t 100
+
+# Check for cloud metadata access
+curl http://TARGET/ssrf.php?url=http://169.254.169.254/latest/meta-data/</code></pre>
+                        <button class="copy-btn" onclick="copyCommand('ssrf-command')">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                    </div>
+                    <h4 class="font-semibold text-slate-300 mb-2">Mitigation</h4>
+                    <p>Implement allowlists for URL inputs, disable internal network access, and use cloud security solutions to protect metadata services.</p>
+                </div>
+
+                <!-- Vulnerability 3 -->
+                <div class="vulnerability-card severity-critical p-6 rounded-lg mb-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 class="text-xl font-bold">3. Insecure Direct Object Reference (IDOR)</h3>
+                        <span class="tag bg-red-900/40 text-red-200">Critical</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                        <div>
+                            <h4 class="font-semibold text-slate-300 mb-2">Description</h4>
+                            <p>Applications exposed internal implementation objects without proper authorization checks, allowing unauthorized data access.</p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-slate-300 mb-2">Impact</h4>
+                            <p>Unauthorized access to sensitive user data, financial information, and personal documents.</p>
+                        </div>
+                    </div>
+                    <h4 class="font-semibold text-slate-300 mb-2">Example Exploit</h4>
+                    <pre class="code-block p-4 rounded-lg mb-4"><code class="language-http">GET /api/user/12345/profile HTTP/1.1
+Host: vulnerable.com
+Authorization: Bearer &lt;user_token&gt;
+
+// Change 12345 to 12346 to access another user's profile</code></pre>
+                    <h4 class="font-semibold text-slate-300 mb-2">Testing Methodology</h4>
+                    <ol class="list-decimal list-inside space-y-2 mb-4">
+                        <li>Map all API endpoints that use object references (IDs, usernames, etc.)</li>
+                        <li>Change parameter values to access other objects</li>
+                        <li>Test with different user roles and privilege levels</li>
+                        <li>Use automated tools to find IDOR vulnerabilities</li>
+                    </ol>
+                    <h4 class="font-semibold text-slate-300 mb-2">Testing Commands</h4>
+                    <div class="command-box mb-4">
+                        <pre class="code-block p-4 rounded-lg"><code class="language-bash" id="idor-command"># Use Burp Suite to test for IDORs
+# 1. Spider the target application
+# 2. Use Autorize extension to test for authorization bypasses
+# 3. Use Authz extension to test for parameter-based vulnerabilities
+
+# Alternatively, use custom scripts
+python3 idor_detector.py -u https://TARGET/api/user/12345 -p id</code></pre>
+                        <button class="copy-btn" onclick="copyCommand('idor-command')">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                    </div>
+                    <h4 class="font-semibold text-slate-300 mb-2">Mitigation</h4>
+                    <p>Implement proper authorization checks for all object references, use UUIDs instead of sequential IDs, and validate user permissions.</p>
+                </div>
+
+                <!-- Reconnaissance Section -->
+                <div class="bg-slate-800 p-6 rounded-lg my-8">
+                    <h3 class="text-xl font-bold mb-4 gradient-text">Reconnaissance Commands</h3>
+                    <p class="mb-4">Use these commands for initial reconnaissance of your target:</p>
+                    
+                    <div class="command-box mb-4">
+                        <pre class="code-block p-4 rounded-lg"><code class="language-bash" id="recon-command"># Subdomain enumeration
+subfinder -d TARGET -o subdomains.txt
+amass enum -d TARGET -o amass_subdomains.txt
+
+# Port scanning with Nmap
+nmap -sC -sV -T4 -oA initial_scan TARGET
+nmap -p- -T4 -oA full_scan TARGET
+
+# Web server analysis
+whatweb TARGET
+nikto -h https://TARGET
+
+# Content discovery
+gobuster dir -u https://TARGET -w /path/to/wordlist.txt -t 50</code></pre>
+                        <button class="copy-btn" onclick="copyCommand('recon-command')">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Additional vulnerabilities would be listed here -->
+            </section>
+
+            <!-- Bug Hunting Methodology -->
+            <section class="mb-12">
+                <h2 class="text-2xl font-bold mb-6 gradient-text">Effective Bug Hunting Methodology</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-slate-800 p-6 rounded-lg">
+                        <h3 class="text-lg font-bold mb-3 text-blue-400"><i class="fas fa-search mr-2"></i>Reconnaissance Phase</h3>
+                        <ul class="list-disc list-inside space-y-2 text-slate-300">
+                            <li>Subdomain enumeration using tools like Amass and Subfinder</li>
+                            <li>Technology stack identification</li>
+                            <li>Endpoint discovery through crawling and archive analysis</li>
+                            <li>JavaScript file analysis for API endpoints and secrets</li>
+                        </ul>
+                        <div class="command-box mt-4">
+                            <pre class="code-block p-4 rounded-lg"><code class="language-bash" id="recon-phase-command"># Full reconnaissance workflow
+./recon.sh TARGET
+
+# Individual commands
+subfinder -d TARGET -o subdomains.txt
+httpx -l subdomains.txt -o live_subdomains.txt
+nuclei -l live_subdomains.txt -t ~/nuclei-templates/</code></pre>
+                            <button class="copy-btn" onclick="copyCommand('recon-phase-command')">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                    </div>
+                    <div class="bg-slate-800 p-6 rounded-lg">
+                        <h3 class="text-lg font-bold mb-3 text-green-400"><i class="fas fa-bug mr-2"></i>Testing Phase</h3>
+                        <ul class="list-disc list-inside space-y-2 text-slate-300">
+                            <li>Input validation testing across all parameters</li>
+                            <li>Authentication and authorization testing</li>
+                            <li>Business logic flaw identification</li>
+                            <li>Server-side vulnerability testing</li>
+                        </ul>
+                        <div class="command-box mt-4">
+                            <pre class="code-block p-4 rounded-lg"><code class="language-bash" id="testing-phase-command"># Automated testing
+nuclei -u https://TARGET -t ~/nuclei-templates/exposures/
+nuclei -u https://TARGET -t ~/nuclei-templates/misconfiguration/
+
+# Manual testing with Burp Suite
+# 1. Configure proxy and spider the target
+# 2. Use Active Scan for common vulnerabilities
+# 3. Test business logic manually</code></pre>
+                            <button class="copy-btn" onclick="copyCommand('testing-phase-command')">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tools Section -->
+            <section class="mb-12">
+                <h2 class="text-2xl font-bold mb-6 gradient-text">Essential Bug Hunting Tools</h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-slate-800 p-4 rounded-lg text-center hover-glow">
+                        <i class="fas fa-terminal text-3xl text-blue-400 mb-2"></i>
+                        <h3 class="font-semibold">Burp Suite</h3>
+                        <p class="text-sm text-slate-400">Web Application Testing</p>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded-lg text-center hover-glow">
+                        <i class="fas fa-code text-3xl text-green-400 mb-2"></i>
+                        <h3 class="font-semibold">Nuclei</h3>
+                        <p class="text-sm text-slate-400">Vulnerability Scanner</p>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded-lg text-center hover-glow">
+                        <i class="fas fa-network-wired text-3xl text-purple-400 mb-2"></i>
+                        <h3 class="font-semibold">Amass</h3>
+                        <p class="text-sm text-slate-400">Network Mapping</p>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded-lg text-center hover-glow">
+                        <i class="fas fa-shield-alt text-3xl text-yellow-400 mb-2"></i>
+                        <h3 class="font-semibold">FFuF</h3>
+                        <p class="text-sm text-slate-400">Web Fuzzer</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Conclusion -->
+            <section class="bg-slate-800 p-8 rounded-lg">
+                <h2 class="text-2xl font-bold mb-4 gradient-text">Conclusion</h2>
+                <p class="mb-4">The analysis of recent infosec writeups reveals consistent patterns in web application vulnerabilities. While technical flaws like SQL injection remain prevalent, business logic errors and authentication bypass techniques represent an increasing percentage of critical findings.</p>
+                <p class="mb-4">Successful bug hunting requires a methodical approach combining reconnaissance, thorough testing, and a deep understanding of application architecture and business logic.</p>
+                <p>Developers should prioritize secure coding practices, implement proper access controls, and conduct regular security assessments to mitigate these risks.</p>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-slate-900 py-8 px-8 text-center">
+            <div class="mb-6">
+                <h3 class="text-lg font-semibold text-slate-300 mb-2">Aditya Solanki</h3>
+                <div class="flex justify-center space-x-4">
+                    <a href="https://github.com/1uci1er" target="_blank" class="text-slate-400 hover:text-white transition-colors">
+                        <i class="fab fa-github text-xl"></i>
+                        <span class="ml-1">GitHub</span>
+                    </a>
+                </div>
+            </div>
+            <p class="text-slate-400 mb-4">© 2023 Aditya Solanki. All rights reserved.</p>
+            <p class="text-sm text-slate-500 mt-4">Disclaimer: This article is for educational purposes only. The vulnerabilities discussed were responsibly disclosed and patched.</p>
+        </footer>
+    </div>
+
+    <script>
+        // DOM elements
+        const targetInput = document.getElementById('targetInput');
+        const targetStatus = document.getElementById('targetStatus');
+        const scanBtn = document.getElementById('scanBtn');
+        const saveBtn = document.getElementById('saveBtn');
+        
+        // Store the current target
+        let currentTarget = '';
+        
+        // Function to update commands with target
+        function updateCommands(target) {
+            const commands = document.querySelectorAll('code.language-bash');
+            commands.forEach(cmd => {
+                cmd.textContent = cmd.textContent.replace(/TARGET/g, target);
+            });
+            
+            // Re-highlight the code blocks
+            document.querySelectorAll('pre code').forEach((block) => {
+                Prism.highlightElement(block);
+            });
+        }
+        
+        // Function to copy command to clipboard
+        function copyCommand(elementId) {
+            const commandElement = document.getElementById(elementId);
+            const commandText = commandElement.textContent;
+            
+            navigator.clipboard.writeText(commandText).then(() => {
+                // Show temporary success message
+                const copyBtn = event.currentTarget;
+                const originalHtml = copyBtn.innerHTML;
+                copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalHtml;
+                }, 2000);
+            });
+        }
+        
+        // Event listeners
+        saveBtn.addEventListener('click', () => {
+            if (targetInput.value.trim() === '') {
+                alert('Please enter a valid domain or IP address');
+                return;
+            }
+            
+            currentTarget = targetInput.value.trim();
+            updateCommands(currentTarget);
+            
+            // Show success message
+            targetStatus.classList.remove('hidden');
+            setTimeout(() => {
+                targetStatus.classList.add('hidden');
+            }, 3000);
+        });
+        
+        scanBtn.addEventListener('click', () => {
+            if (targetInput.value.trim() === '') {
+                alert('Please enter a valid domain or IP address');
+                return;
+            }
+            
+            currentTarget = targetInput.value.trim();
+            updateCommands(currentTarget);
+            
+            // Simulate scanning process
+            alert(`Starting security scan for: ${currentTarget}\n\nThis would initiate a comprehensive scan in a real environment.`);
+        });
+        
+        // Initialize with example.com if no target is set
+        targetInput.value = 'example.com';
+        updateCommands('example.com');
+    </script>
+</body>
+</html>

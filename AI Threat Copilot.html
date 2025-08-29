@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Threat Copilot</title>
+    
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Prism.js for syntax highlighting -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/components/prism-javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/components/prism-python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/components/prism-java.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/components/prism-php.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/components/prism-cpp.min.js"></script>
+    
+    <style>
+        .code-editor {
+            font-family: 'Fira Code', monospace;
+            font-size: 14px;
+        }
+        
+        .vulnerability-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid;
+        }
+        
+        .vulnerability-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        }
+        
+        .severity-high {
+            border-left-color: #ef4444;
+        }
+        
+        .severity-medium {
+            border-left-color: #f97316;
+        }
+        
+        .severity-low {
+            border-left-color: #eab308;
+        }
+    </style>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            100: '#1f2937',
+                            200: '#111827',
+                            300: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-900 text-gray-200 min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="bg-dark-300 py-6 px-4 shadow-lg">
+        <div class="container mx-auto">
+            <h1 class="text-3xl font-bold text-blue-400">AI Threat Copilot</h1>
+            <p class="text-gray-400 mt-2">Advanced code vulnerability detection and remediation assistant</p>
+        </div>
+    </header>
+    
+    <!-- Main Content -->
+    <main class="flex-1 container mx-auto px-4 py-8 flex flex-col lg:flex-row gap-8">
+        <!-- Input Section -->
+        <section class="w-full lg:w-1/2">
+            <div class="mb-6">
+                <label for="language" class="block text-sm font-medium text-gray-300 mb-2">Programming Language</label>
+                <select id="language" class="bg-dark-200 border border-gray-700 text-gray-200 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
+                    <option value="javascript">JavaScript</option>
+                    <option value="python">Python</option>
+                    <option value="java">Java</option>
+                    <option value="php">PHP</option>
+                    <option value="cpp">C++</option>
+                </select>
+            </div>
+            
+            <div class="mb-6">
+                <label for="code-input" class="block text-sm font-medium text-gray-300 mb-2">Paste Your Code</label>
+                <div class="relative">
+                    <textarea 
+                        id="code-input" 
+                        rows="16"
+                        class="code-editor block p-4 w-full text-sm text-gray-200 bg-dark-200 rounded-lg border border-gray-700 focus:ring-blue-500 focus:border-blue-500"
+                        placeholder="Paste your code here for security analysis..."
+                    ></textarea>
+                </div>
+            </div>
+            
+            <button 
+                id="analyze-btn"
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition duration-200 flex items-center justify-center"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.99 2.99 0 0113 13a2.99 2.99 0 01-.879 2.121z" clip-rule="evenodd" />
+                </svg>
+                Analyze Code
+            </button>
+        </section>
+        
+        <!-- Output Section -->
+        <section class="w-full lg:w-1/2">
+            <h2 class="text-xl font-semibold text-gray-300 mb-4">Analysis Results</h2>
+            <div id="output-container" class="bg-dark-200 rounded-lg p-4 min-h-[500px] max-h-[600px] overflow-y-auto">
+                <div class="flex items-center justify-center h-full text-gray-500">
+                    <p>Analysis results will appear here after scanning your code.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <!-- Footer -->
+    <footer class="bg-dark-300 py-6 px-4 mt-8">
+        <div class="container mx-auto">
+            <p class="text-sm text-gray-400 text-center">
+                <strong>Disclaimer:</strong> This tool is for educational purposes only. It provides preliminary automated code review and may produce false positives or false negatives. Always conduct a thorough manual security review.
+            </p>
+        </div>
+    </footer>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const codeInput = document.getElementById('code-input');
+            const languageSelect = document.getElementById('language');
+            const analyzeBtn = document.getElementById('analyze-btn');
+            const outputContainer = document.getElementById('output-container');
+            
+            // Example code snippets for different languages
+            const exampleCode = {
+                javascript: `// Example vulnerable JavaScript code
+function processUserInput() {
+    const userInput = document.getElementById('user-input').value;
+    document.getElementById('output').innerHTML = userInput; // XSS vulnerability
+                
+    // SQL query with concatenation
+    const userId = getUserId();
+    const query = "SELECT * FROM users WHERE id = " + userId;
+    db.query(query, (err, result) => {
+        if (err) throw err;
+        console.log(result);
+    });
+    
+    // Hardcoded secret
+    const apiKey = 'secret-api-key-12345';
+    connectToAPI(apiKey);
+}`,
+                python: `# Example vulnerable Python code
+import sqlite3
+
+def get_user_data(user_id):
+    conn = sqlite3.connect('example.db')
+    cursor = conn.cursor()
+    
+    # SQL injection vulnerability
+    query = "SELECT * FROM users WHERE id = " + user_id
+    cursor.execute(query)
+    
+    # Hardcoded password
+    db_password = "super_secret_password"
+    connect_to_database(db_password)
+    
+    return cursor.fetchall()`,
+                java: `// Example vulnerable Java code
+public class UserController {
+    public void processUserInput(String input) {
+        // Hardcoded credentials
+        String username = "admin";
+        String password = "password123";
+        
+        // XSS vulnerability
+        response.getWriter().write("<div>" + input + "</div>");
+        
+        // SQL injection vulnerability
+        String query = "SELECT * FROM users WHERE username = '" + input + "'";
+        statement.executeQuery(query);
+    }
+}`,
+                php: `<?php
+// Example vulnerable PHP code
+$user_id = $_GET['id'];
+
+// SQL injection vulnerability
+$query = "SELECT * FROM users WHERE id = " . $user_id;
+$result = mysqli_query($conn, $query);
+
+// XSS vulnerability
+echo "<div>" . $_GET['content'] . "</div>";
+
+// Hardcoded API key
+$api_key = "12345-secret-key-67890";
+call_external_api($api_key);
+?>`,
+                cpp: `// Example vulnerable C++ code
+#include <iostream>
+#include <string>
+
+void processInput() {
+    // Buffer overflow potential
+    char buffer[10];
+    std::cin >> buffer;
+    
+    // Hardcoded credentials
+    std::string username = "root";
+    std::string password = "toor";
+    
+    std::cout << "Processing input: " << buffer << std::endl;
+}`
+            };
+            
+            // Set example code based on selected language
+            languageSelect.addEventListener('change', function() {
+                codeInput.value = exampleCode[this.value] || '';
+            });
+            
+            // Set initial example code
+            codeInput.value = exampleCode[languageSelect.value];
+            
+            // Analyze button click handler
+            analyzeBtn.addEventListener('click', function() {
+                const code = codeInput.value;
+                const language = languageSelect.value;
+                
+                if (!code.trim()) {
+                    outputContainer.innerHTML = `
+                        <div class="p-4 bg-dark-100 rounded-lg text-center text-gray-400">
+                            Please enter some code to analyze.
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // Show loading state
+                outputContainer.innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-64">
+                        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mb-4"></div>
+                        <p>Analyzing your code for security vulnerabilities...</p>
+                    </div>
+                `;
+                
+                // Simulate analysis with a slight delay
+                setTimeout(() => {
+                    const results = simulateAIAnalysis(code, language);
+                    displayResults(results, language);
+                }, 1500);
+            });
+            
+            // Simulated AI analysis function
+            function simulateAIAnalysis(code, language) {
+                const findings = [];
+                
+                // Pattern matching for different vulnerabilities
+                
+                // Check for XSS patterns
+                if (code.includes('.innerHTML =') && code.includes('userInput')) {
+                    findings.push({
+                        title: 'DOM-based Cross-Site Scripting (XSS)',
+                        severity: 'High',
+                        line: findLineNumber(code, '.innerHTML ='),
+                        explanation: 'Directly setting innerHTML with user input can lead to XSS attacks where malicious scripts are executed in the context of your application.',
+                        codeSnippet: extractCodeSnippet(code, '.innerHTML =', 2),
+                        fix: 'Use textContent instead of innerHTML for user input, or properly sanitize the input using a library like DOMPurify.',
+                        owaspLink: 'https://owasp.org/www-project-top-ten/2017/A7_2017-Cross-Site_Scripting_(XSS)'
+                    });
+                }
+                
+                // Check for SQL injection patterns
+                if ((code.includes('SELECT') || code.includes('INSERT') || code.includes('UPDATE') || code.includes('DELETE')) && 
+                    code.includes('+') && code.includes('WHERE')) {
+                    findings.push({
+                        title: 'SQL Injection Vulnerability',
+                        severity: 'High',
+                        line: findLineNumber(code, 'SELECT') || findLineNumber(code, 'INSERT') || findLineNumber(code, 'UPDATE') || findLineNumber(code, 'DELETE'),
+                        explanation: 'Concatenating user input directly into SQL queries allows attackers to manipulate your database queries, potentially accessing, modifying, or deleting sensitive data.',
+                        codeSnippet: extractCodeSnippet(code, 'SELECT') || extractCodeSnippet(code, 'INSERT') || extractCodeSnippet(code, 'UPDATE') || extractCodeSnippet(code, 'DELETE'),
+                        fix: 'Use parameterized queries or prepared statements instead of string concatenation.',
+                        owaspLink: 'https://owasp.org/www-project-top-ten/2017/A1_2017-Injection'
+                    });
+                }
+                
+                // Check for hardcoded secrets
+                if (code.includes('password =') && (code.includes("'") || code.includes('"')) || 
+                    code.includes('apiKey =') && (code.includes("'") || code.includes('"'))) {
+                    findings.push({
+                        title: 'Hardcoded Secret',
+                        severity: 'Medium',
+                        line: findLineNumber(code, 'password =') || findLineNumber(code, 'apiKey ='),
+                        explanation: 'Hardcoded credentials or API keys in source code can be easily extracted if the code is exposed, compromising your security.',
+                        codeSnippet: extractCodeSnippet(code, 'password =') || extractCodeSnippet(code, 'apiKey ='),
+                        fix: 'Store secrets in environment variables, configuration files that are excluded from version control, or use a secure secrets management service.',
+                        owaspLink: 'https://owasp.org/www-project-top-ten/2017/A3_2017-Sensitive_Data_Exposure'
+                    });
+                }
+                
+                // Check for potential buffer overflows (C/C++)
+                if (language === 'cpp' && code.includes('cin >>') && code.includes('char')) {
+                    findings.push({
+                        title: 'Potential Buffer Overflow',
+                        severity: 'Medium',
+                        line: findLineNumber(code, 'cin >>'),
+                        explanation: 'Reading input directly into fixed-size buffers without bounds checking can lead to buffer overflow vulnerabilities.',
+                        codeSnippet: extractCodeSnippet(code, 'cin >>', 3),
+                        fix: 'Use std::string instead of character arrays, or validate input length before copying to buffers.',
+                        owaspLink: 'https://owasp.org/www-project-top-ten/2017/A9_2017-Using_Components_with_Known_Vulnerabilities'
+                    });
+                }
+                
+                // Return findings or success message
+                if (findings.length === 0) {
+                    return {
+                        status: 'success',
+                        message: 'No obvious vulnerabilities detected. Remember, this is a preliminary scan.'
+                    };
+                }
+                
+                return {
+                    status: 'issues_found',
+                    findings: findings
+                };
+            }
+            
+            // Helper function to find line number of a pattern
+            function findLineNumber(code, pattern) {
+                const lines = code.split('\n');
+                for (let i = 0; i < lines.length; i++) {
+                    if (lines[i].includes(pattern)) {
+                        return i + 1;
+                    }
+                }
+                return null;
+            }
+            
+            // Helper function to extract code snippet around a pattern
+            function extractCodeSnippet(code, pattern, contextLines = 2) {
+                const lines = code.split('\n');
+                const lineIndex = lines.findIndex(line => line.includes(pattern));
+                
+                if (lineIndex === -1) return '';
+                
+                const start = Math.max(0, lineIndex - contextLines);
+                const end = Math.min(lines.length, lineIndex + contextLines + 1);
+                
+                return lines.slice(start, end).join('\n');
+            }
+            
+            // Function to display analysis results
+            function displayResults(results, language) {
+                if (results.status === 'success') {
+                    outputContainer.innerHTML = `
+                        <div class="p-6 bg-green-900/30 border border-green-800 rounded-lg text-center">
+                            <div class="flex justify-center mb-4">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-semibold text-green-400 mb-2">No Vulnerabilities Found</h3>
+                            <p class="text-green-200">${results.message}</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                let html = `<div class="mb-4 p-4 bg-blue-900/30 border border-blue-700 rounded-lg">
+                    <h3 class="text-lg font-semibold text-blue-400 mb-2">Scan Summary</h3>
+                    <p>Found <span class="font-bold">${results.findings.length}</span> potential security issue${results.findings.length === 1 ? '' : 's'} in your ${language.toUpperCase()} code.</p>
+                </div>`;
+                
+                results.findings.forEach((finding, index) => {
+                    const severityClass = `severity-${finding.severity.toLowerCase()}`;
+                    const severityColor = finding.severity === 'High' ? 'bg-red-600' : 
+                                         finding.severity === 'Medium' ? 'bg-orange-600' : 'bg-yellow-600';
+                    
+                    html += `
+                        <div class="vulnerability-card ${severityClass} bg-dark-100 rounded-lg p-5 mb-5 shadow-md">
+                            <div class="flex justify-between items-start mb-3">
+                                <h3 class="text-lg font-semibold">${finding.title}</h3>
+                                <span class="${severityColor} text-xs font-semibold px-2.5 py-0.5 rounded-full">${finding.severity}</span>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4 text-sm">
+                                <div>
+                                    <p class="text-gray-400 mb-1">Location</p>
+                                    <p>Line ${finding.line}</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-400 mb-1">OWASP Category</p>
+                                    <a href="${finding.owaspLink}" target="_blank" class="text-blue-400 hover:underline">View OWASP Reference</a>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <p class="text-gray-400 mb-2">Explanation</p>
+                                <p>${finding.explanation}</p>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <p class="text-gray-400 mb-2">Vulnerable Code</p>
+                                <pre class="rounded-lg"><code class="language-${language}">${finding.codeSnippet}</code></pre>
+                            </div>
+                            
+                            <div>
+                                <p class="text-gray-400 mb-2">Fix Recommendation</p>
+                                <p>${finding.fix}</p>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                outputContainer.innerHTML = html;
+                
+                // Apply syntax highlighting to all code blocks
+                document.querySelectorAll('pre code').forEach((block) => {
+                    Prism.highlightElement(block);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
